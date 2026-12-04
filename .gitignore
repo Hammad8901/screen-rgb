@@ -1,0 +1,10 @@
+# --- never commit: machine-specific, personal or downloaded ---
+.venv/
+__pycache__/
+*.pyc
+# downloaded by install.ps1 (OpenRGB is GPL; it is fetched, not redistributed here)
+OpenRGB/
+# your personal settings (created on first run)
+config.json
+*.log
+*.zip

@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen RGB</title>
+<style>
+:root{
+  --bg:#0b0d12; --panel:#12151c; --panel2:#171b24; --line:#232836; --text:#e7e9ee; --dim:#8b93a7;
+  --accent:#ff2a6d; --accent2:#05d9e8; --ok:#3ddc97; --warn:#ffb020; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#1a1030 0,transparent 60%),
+  radial-gradient(900px 500px at 110% 10%,#06262b 0,transparent 55%),var(--bg);
+  color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:14px 24px;
+  background:rgba(11,13,18,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;gap:3px}.logo i{width:12px;height:12px;border-radius:50%;display:block}
+h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.3px}
+.pill{padding:4px 10px;border-radius:99px;font-size:12px;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
+.pill.ok{color:var(--ok);border-color:#1f4d3a}.pill.warn{color:var(--warn);border-color:#5a4313}
+.grow{flex:1}
+button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:8px 14px;cursor:pointer;transition:.15s}
+button:hover{border-color:#3a4256;background:#1c2130}
+button.primary{background:linear-gradient(135deg,var(--accent),#b31ba8);border:0}
+button.small{padding:4px 10px;font-size:12px}
+main{max-width:1180px;margin:0 auto;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+section.wide{grid-column:1/-1}
+h2{margin:0 0 4px;font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);font-weight:600}
+.hint{color:var(--dim);font-size:12.5px;margin:2px 0 14px}
+.modes{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.mode{padding:14px 8px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);
+  text-align:center;cursor:pointer;transition:.15s;user-select:none}
+.mode:hover{border-color:#3a4256}.mode.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset,0 0 22px rgba(255,42,109,.18)}
+.sw{height:34px;border-radius:9px;margin-bottom:8px}
+.mode b{display:block;font-size:13px;font-weight:600}.mode small{color:var(--dim);font-size:11px}
+.row{display:flex;align-items:center;gap:12px;margin:12px 0}
+.row > label:first-child{min-width:150px;color:var(--dim)}
+.row .val{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--accent);height:4px}
+input[type=color]{width:46px;height:32px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
+input[type=time],input[type=number],select{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+  border-radius:8px;padding:6px 8px;font:inherit}
+input[type=number]{width:74px}
+.switch{position:relative;width:42px;height:24px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#2a3142;border-radius:99px;transition:.2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#cfd5e2;border-radius:50%;transition:.2s}
+.switch input:checked+span{background:var(--accent)}.switch input:checked+span:before{transform:translateX(18px);background:#fff}
+#preview{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end;min-height:120px}
+.dev{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dev small{color:var(--dim);font-size:11px;max-width:220px;text-align:center}
+.fans{display:flex;gap:10px}
+.strip{display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:8px;background:#0e1118;border:1px solid var(--line)}
+.strip i,.ring i{width:10px;height:10px;border-radius:50%;display:block;box-shadow:0 0 8px currentColor}
+.ring{position:relative;width:86px;height:86px;border-radius:50%;background:#0e1118;border:1px solid var(--line)}
+.ring i{position:absolute}
+.zone{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;background:var(--panel2)}
+.zone.cal{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
+.zhead{display:flex;align-items:center;gap:12px}
+.zhead b{font-size:14px}.zhead .dim{color:var(--dim);font-size:12px}
+.zgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 16px;margin-top:12px}
+.zgrid .f{display:flex;flex-direction:column;gap:5px}.zgrid .f span{color:var(--dim);font-size:12px}
+.calbox{margin-top:12px;padding:10px 12px;border-radius:10px;background:#231b08;color:#ffd58a;font-size:12.5px;display:none}
+.zone.cal .calbox{display:block}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:-1px}
+.devname{margin:16px 0 4px;color:var(--dim);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.toast{position:fixed;bottom:18px;right:18px;background:#1d2a22;border:1px solid #2d5a43;color:var(--ok);
+  padding:8px 14px;border-radius:10px;opacity:0;transition:.25s;font-size:13px}
+.toast.show{opacity:1}
+@media(max-width:900px){main{grid-template-columns:1fr}.modes{grid-template-columns:repeat(4,1fr)}.zgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i style="background:#ff3c3c"></i><i style="background:#3cff5a;margin-top:4px"></i><i style="background:#4678ff"></i></div>
+  <h1>Screen RGB</h1>
+  <span id="status" class="pill">connecting…</span>
+  <span id="fps" class="pill"></span>
+  <div class="grow"></div>
+  <button id="pauseBtn">Pause</button>
+</header>
+
+<main>
+  <section class="wide">
+    <h2>Live preview</h2>
+    <div class="hint">What every LED is showing right now. Fans are drawn in wiring order (LED 1 at the top).</div>
+    <div id="preview"></div>
+  </section>
+
+  <section class="wide">
+    <h2>Mode</h2>
+    <div class="hint">Pick what your lights do. Changes apply instantly and are saved automatically.</div>
+    <div class="modes" id="modes"></div>
+    <div id="effectOpts">
+      <div class="row" data-for="static breathing wave"><label>Colour</label><input type="color" data-k="color"></div>
+      <div class="row" data-for="wave"><label>Second colour</label><input type="color" data-k="color2"></div>
+      <div class="row" data-for="breathing rainbow wave cycle"><label>Speed</label>
+        <input type="range" min="0.1" max="5" step="0.1" data-k="speed"><span class="val" data-v="speed"></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Brightness</h2>
+    <div class="hint">Overall level, plus automatic night dimming.</div>
+    <div class="row"><label>Brightness</label><input type="range" min="0" max="1" step="0.01" data-k="brightness" data-pct><span class="val" data-v="brightness"></span></div>
+    <div class="row"><label>Night dimming</label><label class="switch"><input type="checkbox" data-k="night_enabled"><span></span></label></div>
+    <div class="row"><label>Night brightness</label><input type="range" min="0" max="1" step="0.01" data-k="night_brightness" data-pct><span class="val" data-v="night_brightness"></span></div>
+    <div class="row"><label>Night from / to</label><input type="time" data-k="night_start"><input type="time" data-k="night_end"></div>
+  </section>
+
+  <section>
+    <h2>Screen sync</h2>
+    <div class="hint">Only used in <b>Screen</b> mode.</div>
+    <div class="row"><label>Responsiveness</label><input type="range" min="0.05" max="1" step="0.01" data-k="smoothing" data-pct><span class="val" data-v="smoothing"></span></div>
+    <div class="row"><label>Colour punch</label><input type="range" min="0.5" max="2.5" step="0.05" data-k="saturation_boost"><span class="val" data-v="saturation_boost"></span></div>
+    <div class="row"><label>Off on dark screens</label><input type="range" min="0.5" max="1" step="0.01" data-k="dark_off" data-pct><span class="val" data-v="dark_off"></span></div>
+    <div class="row"><label>Never fully dark</label><input type="range" min="0" max="0.5" step="0.01" data-k="min_brightness" data-pct><span class="val" data-v="min_brightness"></span></div>
+    <div class="row"><label>Updates / second</label><input type="range" min="5" max="60" step="1" data-k="fps"><span class="val" data-v="fps"></span></div>
+  </section>
+
+  <section class="wide">
+    <h2>Zones</h2>
+    <div class="hint">Every fan header, strip and RAM stick OpenRGB found. Use <b>Calibrate</b> to line a header up with your screen:
+      each fan shows <span class="legend"><i style="background:#f33"></i>red = top <i style="background:#3f3"></i>green = right
+      <i style="background:#36f"></i>blue = bottom <i style="background:#ff3"></i>yellow = left</span>. Turn <b>Rotate</b> until red is at the top of the real fan,
+      and flip <b>Reverse</b> if green and yellow are swapped.</div>
+    <div id="zones"></div>
+  </section>
+
+  <section class="wide">
+    <h2>Advanced</h2>
+    <div class="row"><label>Control RGB RAM</label><label class="switch"><input type="checkbox" data-k="include_ram"><span></span></label></div>
+    <div class="row"><label>RGB RAM sticks you have</label><input type="number" min="0" max="8" data-k="expected_ram"><span class="hint" style="margin:0">If fewer are found after boot, OpenRGB re-detects (0 = don't check). Found now: <b id="ramFound">-</b></span></div>
+    <div class="row"><label>RAM updates / second</label><input type="range" min="2" max="20" step="1" data-k="ram_fps"><span class="val" data-v="ram_fps"></span></div>
+    <div class="row"><label>Centre region width</label><input type="range" min="0.1" max="1" step="0.05" data-k="ram_width" data-pct><span class="val" data-v="ram_width"></span></div>
+    <div class="row"><label>Step aside for OpenRGB</label><label class="switch"><input type="checkbox" data-k="handover"><span></span></label><span class="hint" style="margin:0">Pause automatically while an OpenRGB window is open, so its manual colours stick.</span></div>
+    <div class="row"><label>Devices</label><button id="redetect">Re-detect devices</button></div>
+  </section>
+</main>
+<div class="toast" id="toast">Saved</div>
+
+<script>
+const TOKEN = "__TOKEN__";
+const MODE_INFO = {
+  screen:   ["Screen", "follows your screen", "conic-gradient(from 90deg,#ff2a6d,#ffb020,#3ddc97,#05d9e8,#7b5cff,#ff2a6d)"],
+  static:   ["Static", "one colour", "var(--c1)"],
+  breathing:["Breathing", "slow pulse", "radial-gradient(circle,var(--c1),#0000 75%)"],
+  rainbow:  ["Rainbow", "hues spin", "linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,magenta)"],
+  wave:     ["Wave", "two colours flow", "linear-gradient(90deg,var(--c1),var(--c2),var(--c1))"],
+  cycle:    ["Cycle", "whole colour wheel", "linear-gradient(90deg,#f44,#4f4,#44f)"],
+  off:      ["Off", "lights off", "#05060a"],
+};
+let state = null, pending = {}, timer = null;
+
+const $ = s => document.querySelector(s);
+const api = (path, body) => fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json","X-Token":TOKEN}, body:JSON.stringify(body)} : {}).then(r => r.json());
+
+function toast(msg="Saved"){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),900); }
+
+function queue(patch){
+  for (const [k,v] of Object.entries(patch)){
+    if (k === "zones"){ pending.zones = pending.zones || {}; for (const [z,o] of Object.entries(v)) pending.zones[z] = {...(pending.zones[z]||{}), ...o}; }
+    else pending[k] = v;
+  }
+  clearTimeout(timer);
+  timer = setTimeout(async () => { const p = pending; pending = {}; await api("/api/config", p); toast(); }, 200);
+}
+
+function fmt(k, v){
+  const el = document.querySelector(`[data-k="${k}"]`);
+  if (el && el.hasAttribute("data-pct")) return Math.round(v*100) + "%";
+  if (k === "speed" || k === "saturation_boost") return (+v).toFixed(1) + "×";
+  return v;
+}
+
+function bindGlobals(){
+  document.querySelectorAll("[data-k]").forEach(el => {
+    const k = el.dataset.k, v = state.config[k];
+    if (el.type === "checkbox") el.checked = !!v; else el.value = v;
+    const out = document.querySelector(`[data-v="${k}"]`); if (out) out.textContent = fmt(k, v);
+    const handler = () => {
+      let val = el.type === "checkbox" ? el.checked : (el.type === "range" || el.type === "number") ? +el.value : el.value;
+      state.config[k] = val;
+      if (out) out.textContent = fmt(k, val);
+      if (k === "color" || k === "color2") paintModes();
+      queue({[k]: val});
+    };
+    el.oninput = handler;
+  });
+}
+
+function paintModes(){
+  const root = document.documentElement;
+  root.style.setProperty("--c1", state.config.color); root.style.setProperty("--c2", state.config.color2);
+  const box = $("#modes"); box.innerHTML = "";
+  for (const m of state.modes){
+    const [name, sub, bg] = MODE_INFO[m];
+    const d = document.createElement("div");
+    d.className = "mode" + (state.config.mode === m ? " on" : "");
+    d.innerHTML = `<div class="sw" style="background:${bg}"></div><b>${name}</b><small>${sub}</small>`;
+    d.onclick = () => { state.config.mode = m; queue({mode:m}); paintModes(); };
+    box.appendChild(d);
+  }
+  document.querySelectorAll("#effectOpts .row").forEach(r => r.style.display = r.dataset.for.split(" ").includes(state.config.mode) ? "" : "none");
+}
+
+function opt(list, cur){ return list.map(x => `<option ${x===cur?"selected":""}>${x}</option>`).join(""); }
+
+function renderZones(){
+  const box = $("#zones"); box.innerHTML = "";
+  const seen = {};
+  for (const d of state.devices){
+    const zs = d.zones.filter(z => !seen[z.name]);
+    if (!zs.length) continue;
+    const count = state.devices.filter(x => x.zones.some(z => z.name === zs[0].name)).length;
+    const h = document.createElement("div"); h.className = "devname";
+    h.textContent = count > 1 ? `${d.name}  ×${count}  (one setting for all)` : d.name; box.appendChild(h);
+    for (const z of zs){
+      seen[z.name] = true;
+      const s = z.settings, isRing = s.mapping === "ring", cal = state.calibrating === z.name;
+      const el = document.createElement("div"); el.className = "zone" + (cal ? " cal" : "");
+      el.innerHTML = `
+        <div class="zhead">
+          <label class="switch"><input type="checkbox" data-z="enabled" ${s.enabled?"checked":""}><span></span></label>
+          <b>${z.name}</b><span class="dim">${z.leds} LED${z.leds===1?"":"s"}</span>
+          <div class="grow"></div>
+          <button class="small" data-act="cal">${cal ? "Stop calibrating" : "Calibrate"}</button>
+        </div>
+        <div class="zgrid">
+          <div class="f"><span>Mapping</span><select data-z="mapping">${opt(state.mappings, s.mapping)}</select></div>
+          <div class="f"><span>Follows screen area</span><select data-z="region">${opt(state.regions, s.region)}</select></div>
+          <div class="f"><span>Brightness ${Math.round(s.brightness*100)}%</span><input type="range" min="0" max="1" step="0.01" value="${s.brightness}" data-z="brightness"></div>
+          <div class="f"><span>Reverse direction</span><label class="switch"><input type="checkbox" data-z="reverse" ${s.reverse?"checked":""}><span></span></label></div>
+          ${isRing ? `
+          <div class="f"><span>LEDs per fan</span><input type="number" min="1" max="64" value="${s.leds_per_fan}" data-z="leds_per_fan"></div>
+          <div class="f"><span>Rotate: ${s.offset} LED${Math.abs(s.offset)===1?"":"s"}</span><input type="range" min="0" max="${Math.max(0,s.leds_per_fan-1)}" step="1" value="${s.offset}" data-z="offset"></div>
+          <div class="f"><span>LEDs to drive (size)</span><input type="number" min="0" max="300" value="${s.size||z.leds}" data-z="size"></div>` : ""}
+        </div>
+        <div class="calbox">Calibrating ${z.name}: red should be at the <b>top</b> of each fan and green on the <b>right</b>.
+          Adjust <b>Rotate</b> and <b>Reverse</b> above; changes show immediately. Stops by itself after a minute.</div>`;
+      el.querySelectorAll("[data-z]").forEach(inp => {
+        inp.oninput = () => {
+          const k = inp.dataset.z;
+          let v = inp.type === "checkbox" ? inp.checked : (inp.type === "range" || inp.type === "number") ? +inp.value : inp.value;
+          s[k] = v;
+          queue({zones: {[z.name]: {[k]: v}}});
+          if (k === "mapping" || k === "leds_per_fan") renderZones();
+          else if (inp.previousElementSibling && inp.type === "range") {
+            inp.previousElementSibling.textContent = k === "offset" ? `Rotate: ${v} LED${v===1?"":"s"}` : `Brightness ${Math.round(v*100)}%`;
+          }
+        };
+      });
+      el.querySelector('[data-act="cal"]').onclick = async () => {
+        await api("/api/action", cal ? {action:"stop_calibrate"} : {action:"calibrate", zone:z.name});
+        state.calibrating = cal ? null : z.name; renderZones();
+      };
+      box.appendChild(el);
+    }
+  }
+}
+
+function renderPreview(live){
+  const box = $("#preview"); box.innerHTML = "";
+  for (const d of live.devices){
+    const wrap = document.createElement("div"); wrap.className = "dev";
+    const fans = document.createElement("div"); fans.className = "fans";
+    for (const z of d.zones){
+      if (z.mapping === "ring" && z.colors.length > 1){
+        const k = Math.max(1, z.leds_per_fan);
+        for (let f = 0; f < Math.ceil(z.colors.length / k); f++){
+          const r = document.createElement("div"); r.className = "ring"; r.title = `${z.name} fan ${f+1}`;
+          for (let i = 0; i < k && f*k+i < z.colors.length; i++){
+            const a = i / k * 2 * Math.PI, c = z.colors[f*k+i];
+            const dot = document.createElement("i");
+            dot.style.cssText = `left:${38+32*Math.sin(a)}px;top:${38-32*Math.cos(a)}px;background:${c};color:${c}`;
+            r.appendChild(dot);
+          }
+          fans.appendChild(r);
+        }
+      } else {
+        const s = document.createElement("div"); s.className = "strip"; s.title = z.name;
+        for (const c of z.colors){ const dot = document.createElement("i"); dot.style.background = c; dot.style.color = c; s.appendChild(dot); }
+        fans.appendChild(s);
+      }
+    }
+    wrap.appendChild(fans);
+    const lbl = document.createElement("small"); lbl.textContent = d.device; wrap.appendChild(lbl);
+    box.appendChild(wrap);
+  }
+}
+
+function renderStatus(st, paused){
+  const el = $("#status");
+  if (paused){ el.textContent = "Paused"; el.className = "pill warn"; }
+  else if (st.handover){ el.textContent = "Stepped aside: OpenRGB is open"; el.className = "pill warn"; }
+  else if (st.connected){ el.textContent = "Running"; el.className = "pill ok"; }
+  else { el.textContent = st.error ? "Not connected: " + st.error : "Connecting…"; el.className = "pill"; }
+  $("#fps").textContent = st.connected && !paused && !st.handover ? `${st.fps} updates/s` : "";
+  $("#pauseBtn").textContent = paused ? "Resume" : "Pause";
+  $("#ramFound").textContent = st.ram_found;
+}
+
+async function load(){
+  state = await api("/api/state");
+  bindGlobals(); paintModes(); renderZones(); renderStatus(state.status, state.paused);
+}
+
+$("#pauseBtn").onclick = async () => { const p = $("#pauseBtn").textContent === "Pause"; await api("/api/action", {action: p ? "pause" : "resume"}); };
+$("#redetect").onclick = async () => { await api("/api/action", {action:"redetect"}); toast("Re-detecting…"); setTimeout(load, 6000); };
+
+let lastDevCount = -1;
+async function poll(){
+  if (!document.hidden){
+    try {
+      const live = await api("/api/live");
+      renderPreview(live); renderStatus(live.status, live.paused);
+      if (live.devices.length !== lastDevCount){ lastDevCount = live.devices.length; if (state) { const s = await api("/api/state"); state.devices = s.devices; state.calibrating = s.calibrating; renderZones(); } }
+    } catch(e){ $("#status").textContent = "Screen RGB is not running"; $("#status").className = "pill"; }
+  }
+  setTimeout(poll, 250);
+}
+load().then(poll);
+</script>
+</body>
+</html>

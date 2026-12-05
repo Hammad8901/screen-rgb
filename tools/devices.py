@@ -29,8 +29,8 @@ def main():
             print(f"\n{d.name}  ({len(d.leds)} LEDs)")
             for z in d.zones:
                 print(f"    zone {z.name!r:24} {len(z.leds):4} LEDs")
-        print("\nZones with many LEDs on a motherboard are usually ARGB headers "
-              "(fans / strips). Put their names under \"argb_headers\" in config.json.")
+        print("\nZones with many LEDs on a motherboard are usually ARGB headers (fans / strips).\n"
+              "Set them up in the settings window under Zones (mapping 'ring' for fans).")
         return
     if len(sys.argv) < 3:
         print("usage: devices.py count ZONE_NAME   (see `devices.py list`)")

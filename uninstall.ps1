@@ -19,7 +19,7 @@ Get-Process OpenRGB -ErrorAction SilentlyContinue | Where-Object Path -like "$Ro
 Unregister-ScheduledTask -TaskName 'Screen RGB' -Confirm:$false -ErrorAction SilentlyContinue
 Unregister-ScheduledTask -TaskName 'Screen RGB Off' -Confirm:$false -ErrorAction SilentlyContinue
 $menu = [Environment]::GetFolderPath('Programs')
-Remove-Item "$menu\Screen RGB.lnk", "$menu\Screen RGB Off.lnk" -ErrorAction SilentlyContinue
+Remove-Item "$menu\Screen RGB.lnk", "$menu\Screen RGB Off.lnk", "$menu\Screen RGB Settings.lnk", "$([Environment]::GetFolderPath('Desktop'))\Screen RGB.lnk" -ErrorAction SilentlyContinue
 if ($RemoveFiles) { Remove-Item "$Root\.venv", "$Root\OpenRGB", "$Root\config.json", "$Root\screen_rgb.log" -Recurse -Force -ErrorAction SilentlyContinue }
 Write-Host 'Screen RGB removed. Your lights keep their last colour until OpenRGB or your board software changes them.'
 Read-Host 'Press Enter to close'

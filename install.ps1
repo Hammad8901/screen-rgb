@@ -88,7 +88,12 @@ foreach ($n in 'Screen RGB', 'Screen RGB Off') {
     $l.TargetPath = "$env:WINDIR\System32\schtasks.exe"; $l.Arguments = "/run /tn `"$n`""
     $l.WindowStyle = 7; $l.IconLocation = "$Root\screen_rgb.ico"; $l.Save()
 }
-Write-Host '   search the Start menu for "Screen RGB" / "Screen RGB Off"'
+foreach ($p in "$menu\Screen RGB Settings.lnk", "$([Environment]::GetFolderPath('Desktop'))\Screen RGB.lnk") {
+$l = $ws.CreateShortcut($p)
+$l.TargetPath = "$Root\.venv\Scripts\pythonw.exe"; $l.Arguments = "`"$Root\settings_window.py`""
+$l.WorkingDirectory = $Root; $l.IconLocation = "$Root\screen_rgb.ico"; $l.Save()
+}
+Write-Host '   search the Start menu for "Screen RGB", "Screen RGB Settings" or "Screen RGB Off"'
 
 # ---------------------------------------------------------------- 5. start
 if (-not $NoStart) { Step 'Starting Screen RGB'; Start-ScheduledTask 'Screen RGB' }
